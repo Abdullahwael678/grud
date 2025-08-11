@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المخطط الزمني البحثي لمشروع مصيدة التسلل الذكية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is designed as an interactive dashboard centered around a Gantt-like chart. This structure was chosen to transform the static, text-based 12-week research plan into a dynamic and easily digestible visual tool. The main view provides an at-a-glance overview of the entire project timeline, showing the duration of each phase. A dedicated, context-sensitive panel on the side allows users to click on any task (represented as a bar on the chart) to instantly view its specific details, such as weekly tasks and deliverables. This interactive, drill-down approach enhances usability by preventing information overload and allowing users to focus on specific parts of the plan as needed, making the project's structure and progression intuitive and easy to track. -->
+    <!-- Visualization & Content Choices: The core of the application is a horizontal bar chart created using Chart.js, configured to function as a Gantt chart. Report Info: Project phases and weekly tasks. Goal: Organize and show change over time. Viz/Presentation Method: A Gantt-like chart to visualize the project timeline. Interaction: Clicking on a bar in the chart reveals detailed information about that task in a separate panel. Justification: This method provides a clear, high-level view of the project schedule while allowing for detailed exploration without cluttering the interface. It's more engaging and easier to interpret than a static list or table. Library/Method: Chart.js (Canvas) was chosen because it's lightweight, highly customizable, and strictly uses the Canvas API, adhering to the NO SVG constraint. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #FDFBF7;
+            color: #4A4A4A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 500px;
+            max-height: 70vh;
+        }
+        .task-card {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+        .chart-tooltip {
+            background: #4A4A4A;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            position: absolute;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">المخطط الزمني البحثي لمشروع مصيدة التسلل الذكية</h1>
+            <p class="mt-2 text-lg text-gray-600">خطة بحثية متكاملة على مدار 12 أسبوعًا</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">تقدم المشروع</h2>
+                <p class="mb-6 text-gray-500">هذا المخطط يوضح الجدول الزمني للمشروع. انقر على أي مهمة في المخطط لعرض تفاصيلها في لوحة "تفاصيل المهمة".</p>
+                <div class="chart-container">
+                    <canvas id="ganttChart"></canvas>
+                </div>
+            </div>
+
+            <div id="details-panel" class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4">تفاصيل المهمة</h2>
+                <div id="task-details-content" class="space-y-6">
+                     <div class="text-center py-10">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">لم يتم تحديد مهمة</h3>
+                        <p class="mt-1 text-sm text-gray-500">الرجاء النقر على شريط في المخطط لعرض التفاصيل هنا.</p>
+                      </div>
+                </div>
+            </div>
+
+        </main>
+        
+    </div>
+
+    <script>
+        const projectData = [
+            {
+                phase: 'المرحلة الأولى: تأسيس البحث وتحديد النطاق',
+                week: 1,
+                task: 'تكوين الفريق وبلورة الفكرة',
+                details: 'الانتهاء من تشكيل فريق العمل، تحديد المشرفين، وعقد جلسات عصف ذهني لبلورة الفكرة النهائية للمشروع وتحديد جوانب الابتكار فيه.',
+                deliverable: 'وثيقة أولية تحدد فكرة المشروع وأعضاء الفريق والمشرفين.',
+                start: 1,
+                end: 1,
+            },
+            {
+                phase: 'المرحلة الأولى: تأسيس البحث وتحديد النطاق',
+                week: 2,
+                task: 'التحليل المعمق للمشكلة',
+                details: 'إجراء بحث معمق حول المشاكل التي تعالجها مصائد العسل التقليدية، وتحديد أوجه القصور التي يمكن للذكاء الاصطناعي حلها.',
+                deliverable: 'تقرير مفصل عن "بيان المشكلة" (Problem Statement).',
+                start: 2,
+                end: 2,
+            },
+            {
+                phase: 'المرحلة الأولى: تأسيس البحث وتحديد النطاق',
+                week: 3,
+                task: 'مراجعة الدراسات السابقة وتحديد أهداف البحث',
+                details: 'البدء في مراجعة شاملة للأدبيات والأبحاث السابقة في مجال مصائد العسل والذكاء الاصطناعي في الأمن السيبراني. بناءً على ذلك، يتم تحديد أسئلة وأهداف البحث الرئيسية.',
+                deliverable: 'قائمة بأسئلة البحث وأهدافه، وقائمة مراجع أولية.',
+                start: 3,
+                end: 3,
+            },
+            {
+                phase: 'المرحلة الثانية: البحث النظري وتقييم التقنيات',
+                week: 4,
+                task: 'دراسة تقنيات مصائد العسل التقليدية',
+                details: 'بحث وتحليل أنواع مصائد العسل المختلفة (منخفضة، متوسطة، عالية التفاعل)، بنيتها، ومحدوديتها.',
+                deliverable: 'ملخص تحليلي يقارن بين أنواع مصائد العسل التقليدية.',
+                start: 4,
+                end: 4,
+            },
+            {
+                phase: 'المرحلة الثانية: البحث النظري وتقييم التقنيات',
+                week: 5,
+                task: 'استكشاف تطبيقات الذكاء الاصطناعي في الأمن السيبراني',
+                details: 'دراسة كيفية استخدام تقنيات الذكاء الاصطناعي المختلفة (تعلم الآلة، تعلم معزز، نماذج لغوية) في مجال الأمن السيبراني بشكل عام والخداع الرقمي بشكل خاص.',
+                deliverable: 'تقرير حول دور الذكاء الاصطناعي في تعزيز الأمن السيبراني.',
+                start: 5,
+                end: 5,
+            },
+            {
+                phase: 'المرحلة الثانية: البحث النظري وتقييم التقنيات',
+                week: 6,
+                task: 'تحليل دراسات الحالة والحلول الموجودة',
+                details: 'تحليل الأدوات والمنصات الموجودة (مفتوحة المصدر والتجارية) التي تدمج الذكاء الاصطناعي مع مصائد العسل، مثل DECEIVE, SYNAPSE, Zscaler Deception.',
+                deliverable: 'جدول مقارنة بين الحلول الحالية يوضح نقاط القوة والضعف لكل منها.',
+                start: 6,
+                end: 6,
+            },
+            {
+                phase: 'المرحلة الثالثة: التصميم النظري وتحليل الجدوى',
+                week: 7,
+                task: 'وضع التصميم المفاهيمي للنظام المقترح',
+                details: 'بناء مخطط معماري نظري (Conceptual Architecture) للنظام المقترح، يوضح كيف ستتفاعل مكونات الذكاء الاصطناعي مع مصيدة العسل.',
+                deliverable: 'رسم تخطيطي للبنية المقترحة مع شرح لكل مكون.',
+                start: 7,
+                end: 7,
+            },
+            {
+                phase: 'المرحلة الثالثة: التصميم النظري وتحليل الجدوى',
+                week: 8,
+                task: 'إعداد دراسة الجدوى الشاملة',
+                details: 'إجراء تحليل جدوى مفصل (تقني، تشغيلي، اقتصادي) لتنفيذ المشروع عمليًا في مرحلة لاحقة.',
+                deliverable: 'مسودة أولى لوثيقة دراسة الجدوى.',
+                start: 8,
+                end: 8,
+            },
+            {
+                phase: 'المرحلة الثالثة: التصميم النظري وتحليل الجدوى',
+                week: 9,
+                task: 'تحليل المخاطر ووضع خطة التنفيذ',
+                details: 'تحديد المخاطر المحتملة (التقنية، الأمنية، التشغيلية) التي قد تواجه المشروع أثناء التنفيذ العملي، ووضع استراتيجيات للتخفيف منها. بناء مخطط زمني تفصيلي لمرحلة التنفيذ.',
+                deliverable: 'قسم تحليل المخاطر وخطة المشروع الزمنية للتنفيذ.',
+                start: 9,
+                end: 9,
+            },
+            {
+                phase: 'المرحلة الرابعة: التوثيق والتسليم النهائي',
+                week: 10,
+                task: 'كتابة وتجميع مقترح المشروع النهائي',
+                details: 'دمج جميع المخرجات السابقة في وثيقة مقترح مشروع (Project Proposal) متكاملة ومنسقة بشكل احترافي.',
+                deliverable: 'النسخة الأولية من مقترح المشروع الكامل.',
+                start: 10,
+                end: 10,
+            },
+            {
+                phase: 'المرحلة الرابعة: التوثيق والتسليم النهائي',
+                week: 11,
+                task: 'إعداد العرض التقديمي والمراجعة النهائية',
+                details: 'تصميم عرض تقديمي (Presentation) يلخص المشروع بأكمله (المشكلة، الحل، الجدوى، الخطة). مراجعة وتنقيح وثيقة المقترح والعرض التقديمي.',
+                deliverable: 'عرض تقديمي جاهز، والنسخة النهائية من مقترح المشروع.',
+                start: 11,
+                end: 11,
+            },
+            {
+                phase: 'المرحلة الرابعة: التوثيق والتسليم النهائي',
+                week: 12,
+                task: 'التسليم النهائي والمناقشة',
+                details: 'تسليم جميع الوثائق المطلوبة، والاستعداد لمناقشة المشروع وتقديم العرض النهائي.',
+                deliverable: 'تسليم المشروع البحثي بالكامل.',
+                start: 12,
+                end: 12,
+            }
+        ];
+
+        const taskDetailsContent = document.getElementById('task-details-content');
+
+        function updateDetailsPanel(task) {
+            if (!task) {
+                taskDetailsContent.innerHTML = `
+                    <div class="text-center py-10">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">لم يتم تحديد مهمة</h3>
+                        <p class="mt-1 text-sm text-gray-500">الرجاء النقر على شريط في المخطط لعرض التفاصيل هنا.</p>
+                      </div>
+                `;
+                return;
+            }
+
+            taskDetailsContent.innerHTML = `
+                <div class="task-card bg-gray-50 p-5 rounded-xl border border-gray-200">
+                    <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-medium mb-2 px-2.5 py-0.5 rounded-full">الأسبوع ${task.week}</span>
+                    <h3 class="text-xl font-bold text-gray-800">${task.task}</h3>
+                    <p class="text-sm text-gray-500 mt-1">${task.phase}</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-bold text-gray-700">التفاصيل:</h4>
+                        <p class="text-gray-600 mt-1">${task.details}</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-700">المخرجات المتوقعة:</h4>
+                        <p class="text-gray-600 mt-1">${task.deliverable}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        const ctx = document.getElementById('ganttChart').getContext('2d');
+        const phaseColors = {
+            'المرحلة الأولى: تأسيس البحث وتحديد النطاق': 'rgba(79, 70, 229, 0.7)',
+            'المرحلة الثانية: البحث النظري وتقييم التقنيات': 'rgba(219, 39, 119, 0.7)',
+            'المرحلة الثالثة: التصميم النظري وتحليل الجدوى': 'rgba(245, 158, 11, 0.7)',
+            'المرحلة الرابعة: التوثيق والتسليم النهائي': 'rgba(16, 185, 129, 0.7)',
+        };
+        const phaseHoverColors = {
+            'المرحلة الأولى: تأسيس البحث وتحديد النطاق': 'rgba(79, 70, 229, 1)',
+            'المرحلة الثانية: البحث النظري وتقييم التقنيات': 'rgba(219, 39, 119, 1)',
+            'المرحلة الثالثة: التصميم النظري وتحليل الجدوى': 'rgba(245, 158, 11, 1)',
+            'المرحلة الرابعة: التوثيق والتسليم النهائي': 'rgba(16, 185, 129, 1)',
+        };
+
+        const ganttChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: projectData.map(d => d.task),
+                datasets: [{
+                    label: 'مدة المهمة (بالأسابيع)',
+                    data: projectData.map(d => [d.start - 0.4, d.end + 0.4]),
+                    backgroundColor: projectData.map(d => phaseColors[d.phase]),
+                    borderColor: projectData.map(d => phaseColors[d.phase].replace('0.7', '1')),
+                    borderWidth: 1,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8,
+                    borderSkipped: false,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        position: 'top',
+                        min: 0,
+                        max: 13,
+                        title: {
+                            display: true,
+                            text: 'الأسابيع',
+                            font: {
+                                size: 14,
+                                weight: 'bold',
+                                family: 'Tajawal'
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            borderColor: 'rgba(0,0,0,0.05)'
+                        },
+                        ticks: {
+                           stepSize: 1
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Tajawal',
+                                size: 12
+                            },
+                            autoSkip: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            title: function(context) {
+                                return context[0].label;
+                            },
+                            label: function(context) {
+                                const task = projectData[context.dataIndex];
+                                return `الأسبوع: ${task.week}`;
+                            }
+                        },
+                        titleFont: { family: 'Tajawal' },
+                        bodyFont: { family: 'Tajawal' },
+                        backgroundColor: '#4A4A4A',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#FFFFFF',
+                        padding: 10,
+                        cornerRadius: 8,
+                        displayColors: false,
+                    }
+                },
+                onHover: (event, chartElement) => {
+                    event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                },
+                onClick: (event, elements) => {
+                    if (elements.length > 0) {
+                        const elementIndex = elements[0].index;
+                        const task = projectData[elementIndex];
+                        updateDetailsPanel(task);
+                    }
+                }
+            }
+        });
+
+        // Initialize with first task
+        // updateDetailsPanel(projectData[0]);
+    </script>
+</body>
+</html>

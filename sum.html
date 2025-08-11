@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Report: The Feasibility of AI-Integrated Honeypots</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony Neutrals -->
+    <!-- Application Structure Plan: A thematic, single-page dashboard structure is used to transform the dense report into an intuitive, explorable experience. Instead of a linear chapter format, the SPA is divided into logical sections (The Problem, The AI Solution, Case Studies, Strategic Analysis, The Future) accessible via a sticky navigation bar. This non-linear approach allows users to jump to topics of interest, facilitating better understanding and engagement. The core idea is to guide the user through a narrative: starting with the foundational problem, presenting the AI-driven solution with interactive data, showcasing real-world examples, providing a balanced strategic analysis, and concluding with a forward-looking vision. This structure was chosen for its superior usability and narrative flow compared to simply digitizing the report's layout. -->
+    <!-- Visualization & Content Choices: 
+        - Honeypot Trilemma (HTML/CSS Diagram): Goal: Inform. Method: Visual metaphor for the core trade-off. Interaction: Hover tooltips. Justification: More intuitive than text.
+        - ML Model Accuracy (Chart.js Bar Chart): Goal: Compare. Method: Horizontal bar chart for quantitative data. Interaction: Tooltips. Justification: Best for direct data comparison.
+        - AI Honeypot Architecture (HTML/CSS Diagram): Goal: Organize. Method: Flowchart. Interaction: Click to highlight/describe. Justification: Visually explains system flow.
+        - Case Study Cards (HTML/CSS/JS Grid): Goal: Organize/Inform. Method: Interactive cards. Interaction: Click to expand. Justification: Keeps UI clean, user-driven exploration.
+        - Benefits vs. Risks (HTML/CSS Layout): Goal: Compare. Method: Side-by-side lists. Interaction: None needed, direct comparison. Justification: Simple and clear for qualitative points.
+        - Future Timeline (HTML/CSS Diagram): Goal: Change. Method: Horizontal timeline. Interaction: Hover highlights. Justification: Shows evolution of strategy effectively.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            display: block;
+            margin-top: 5px;
+            right: 0;
+            background: #007bff;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover:after {
+            width: 100%;
+            left: 0;
+            background-color: #007bff;
+        }
+        .nav-link.active:after {
+             width: 100%;
+            left: 0;
+            background-color: #007bff;
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: #6c757d;
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .case-study-card.active {
+            border-color: #007bff;
+        }
+        .case-study-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-xl font-bold text-gray-800">AI-Powered Honeypots</div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#problem" class="nav-link text-gray-600 hover:text-blue-600">The Problem</a>
+                <a href="#solution" class="nav-link text-gray-600 hover:text-blue-600">The AI Solution</a>
+                <a href="#cases" class="nav-link text-gray-600 hover:text-blue-600">Case Studies</a>
+                <a href="#analysis" class="nav-link text-gray-600 hover:text-blue-600">Strategic Analysis</a>
+                <a href="#future" class="nav-link text-gray-600 hover:text-blue-600">The Future</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">The Feasibility of AI-Integrated Honeypots</h1>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">An interactive exploration of how Artificial Intelligence is transforming cybersecurity deception, turning static traps into dynamic, intelligent components of a proactive defense strategy.</p>
+            </div>
+        </section>
+
+        <section id="problem" class="py-20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">The Evolution & The Problem</h2>
+                <p class="section-subtitle">Traditional honeypots, while valuable, are constrained by a fundamental trade-off and inherent limitations that reduce their effectiveness against sophisticated adversaries.</p>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="text-left">
+                        <h3 class="text-2xl font-bold mb-4">The Honeypot Trilemma</h3>
+                        <p class="text-gray-600 mb-6">Organizations must navigate a trade-off between three competing variables. Optimizing one often comes at the expense of the others. This trilemma forces a strategic choice based on threat model, resources, and risk appetite.</p>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-6 w-6 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold mr-4 mt-1">1</div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Data Fidelity</h4>
+                                    <p class="text-gray-600">The quality and detail of intelligence gathered. High-interaction honeypots yield the best data but are complex and risky.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 h-6 w-6 rounded-full bg-green-500 text-white flex items-center justify-center font-bold mr-4 mt-1">2</div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Resource Cost</h4>
+                                    <p class="text-gray-600">The computational power, time, and expertise required for deployment and maintenance.</p>
+                                </div>
+                            </div>
+                             <div class="flex items-start">
+                                <div class="flex-shrink-0 h-6 w-6 rounded-full bg-red-500 text-white flex items-center justify-center font-bold mr-4 mt-1">3</div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Operational Risk</h4>
+                                    <p class="text-gray-600">The danger of a honeypot being compromised and used to attack other systems.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-8">
+                        <h3 class="text-2xl font-bold mb-4">Inherent Limitations of Conventional Honeypots</h3>
+                        <ul class="space-y-4 text-left">
+                            <li class="flex items-start">
+                                <span class="text-red-500 text-2xl mr-3">&#10007;</span>
+                                <div><strong class="text-gray-800">Static & Predictable:</strong> Easily "fingerprinted" and identified by skilled attackers, nullifying their value.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-500 text-2xl mr-3">&#10007;</span>
+                                <div><strong class="text-gray-800">High Maintenance Overhead:</strong> Creating and managing convincing decoys, especially honeynets, is complex and resource-intensive.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-500 text-2xl mr-3">&#10007;</span>
+                                <div><strong class="text-gray-800">The Deception Dilemma:</strong> The difficult balance between appearing vulnerable enough to be attractive but controlled enough to be safe.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solution" class="py-20 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">The AI Paradigm Shift</h2>
+                <p class="section-subtitle">AI serves two synergistic roles to overcome traditional limitations: creating the deceptive environment on the front end, and making sense of the collected data on the back end.</p>
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div class="card p-8 text-left">
+                        <h3 class="text-2xl font-bold mb-2">1. AI as the Actor</h3>
+                        <p class="text-gray-500 mb-4">Generative AI for High-Fidelity Emulation</p>
+                        <p class="text-gray-700">Generative AI, especially LLMs, creates dynamic, context-aware environments that are difficult to fingerprint. By fine-tuning models on real-world network data, the honeypot can generate believable file systems, service banners, and command-line outputs on the fly, dramatically increasing realism and lowering deployment complexity.</p>
+                    </div>
+                    <div class="card p-8 text-left">
+                        <h3 class="text-2xl font-bold mb-2">2. AI as the Analyst</h3>
+                        <p class="text-gray-500 mb-4">Machine Learning for Post-Intrusion Analysis</p>
+                        <p class="text-gray-700">ML models automate the analysis of vast log data. This enables rapid, scalable, and accurate threat classification, anomaly detection for zero-day threats, and recognition of subtle attack patterns that would be invisible to a human analyst.</p>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-2xl font-bold mb-4">ML-Powered Attack Classification</h3>
+                    <p class="section-subtitle">Supervised learning models can automatically classify malicious activity with high accuracy, enabling security teams to triage threats effectively. The chart below shows the reported efficacy of various algorithms on honeypot data.</p>
+                    <div class="chart-container bg-gray-50 p-4 rounded-lg">
+                        <canvas id="mlModelsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="cases" class="py-20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">Case Studies in Practice</h2>
+                <p class="section-subtitle">The landscape of AI-powered honeypots is maturing, with both innovative open-source projects and comprehensive commercial platforms demonstrating practical feasibility. Click on a card to learn more.</p>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="caseStudiesGrid">
+                </div>
+            </div>
+        </section>
+
+        <section id="analysis" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center">
+                    <h2 class="section-title">Strategic Feasibility Analysis</h2>
+                    <p class="section-subtitle">Deploying AI-powered honeypots offers compelling advantages but also comes with significant implementation hurdles and risks that must be carefully managed.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div class="card p-8">
+                        <h3 class="text-2xl font-bold mb-4 text-green-600">Quantifiable Advantages</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start"><span class="text-green-500 text-xl mr-3">&#10003;</span><div><strong>Enhanced Intelligence:</strong> Engages sophisticated attackers longer, yielding richer data on novel TTPs and zero-days.</div></li>
+                            <li class="flex items-start"><span class="text-green-500 text-xl mr-3">&#10003;</span><div><strong>Reduced Analyst Fatigue:</strong> Automatically distinguishes serious threats from noise, reducing false positives and allowing teams to focus.</div></li>
+                            <li class="flex items-start"><span class="text-green-500 text-xl mr-3">&#10003;</span><div><strong>Scalability & Lower Overhead:</strong> AI automates the creation, maintenance, and analysis of decoys, making deception feasible at scale.</div></li>
+                            <li class="flex items-start"><span class="text-green-500 text-xl mr-3">&#10003;</span><div><strong>Shift to Proactive Defense:</strong> Adaptive capabilities allow security teams to stay ahead of adversaries and strengthen defenses based on forward-looking intelligence.</div></li>
+                        </ul>
+                    </div>
+                    <div class="card p-8">
+                        <h3 class="text-2xl font-bold mb-4 text-red-600">Implementation Hurdles & Risks</h3>
+                         <ul class="space-y-4">
+                            <li class="flex items-start"><span class="text-red-500 text-xl mr-3">&#9888;</span><div><strong>Complexity & Cost:</strong> Requires substantial computational resources and specialized expertise in both cybersecurity and AI/ML.</div></li>
+                            <li class="flex items-start"><span class="text-red-500 text-xl mr-3">&#9888;</span><div><strong>The Cognitive Arms Race:</strong> Adversaries are also using AI to detect decoys, requiring continuous innovation to maintain effectiveness.</div></li>
+                            <li class="flex items-start"><span class="text-red-500 text-xl mr-3">&#9888;</span><div><strong>Risk of Compromise:</strong> A compromised honeypot could be used to attack other systems, necessitating robust isolation and containment.</div></li>
+                            <li class="flex items-start"><span class="text-red-500 text-xl mr-3">&#9888;</span><div><strong>Data Poisoning:</strong> An attacker who identifies a honeypot can feed it misinformation to mislead security teams and ML models.</div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="future" class="py-20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title">The Future Trajectory: Autonomous Cyber Defense</h2>
+                <p class="section-subtitle">The integration of AI with honeypots is a foundational step towards a future where security operations are increasingly proactive, preemptive, and driven by autonomous agents.</p>
+                <div class="relative mt-12">
+                    <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-300 rounded-full -translate-y-1/2"></div>
+                    <div class="relative flex justify-between">
+                        <div class="w-1/4 text-center">
+                            <div class="relative">
+                                <div class="mx-auto h-6 w-6 bg-white border-4 border-gray-400 rounded-full"></div>
+                                <h4 class="mt-4 font-bold">Reactive</h4>
+                                <p class="text-sm text-gray-600">Traditional Security</p>
+                            </div>
+                        </div>
+                        <div class="w-1/4 text-center">
+                            <div class="relative">
+                                <div class="mx-auto h-6 w-6 bg-white border-4 border-blue-500 rounded-full"></div>
+                                <h4 class="mt-4 font-bold">Proactive</h4>
+                                <p class="text-sm text-gray-600">AI-Powered Deception</p>
+                            </div>
+                        </div>
+                        <div class="w-1/4 text-center">
+                            <div class="relative">
+                                <div class="mx-auto h-6 w-6 bg-white border-4 border-gray-400 rounded-full"></div>
+                                <h4 class="mt-4 font-bold">Preemptive</h4>
+                                <p class="text-sm text-gray-600">Adversary Manipulation</p>
+                            </div>
+                        </div>
+                        <div class="w-1/4 text-center">
+                             <div class="relative">
+                                <div class="mx-auto h-6 w-6 bg-white border-4 border-gray-400 rounded-full"></div>
+                                <h4 class="mt-4 font-bold">Autonomous</h4>
+                                <p class="text-sm text-gray-600">Agentic AI Defense</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-16 max-w-4xl mx-auto text-left grid md:grid-cols-2 gap-8">
+                     <div class="bg-white p-6 rounded-lg">
+                        <h4 class="font-bold text-lg mb-2">Agentic AI</h4>
+                        <p class="text-gray-600">Future systems will be autonomous agents capable of independent, goal-oriented decision-making. They will orchestrate a complete response cycle—from deploying decoys to containing threats—with minimal human intervention.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg">
+                        <h4 class="font-bold text-lg mb-2">Preemptive Defense</h4>
+                        <p class="text-gray-600">The ultimate goal is to shape the battlefield before an attack begins. By placing tailored lures in an adversary's likely path, systems can intercept and disrupt them during reconnaissance, fundamentally altering the economics of an attack.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 AI-Powered Honeypot Feasibility Study. All rights reserved.</p>
+            <p class="text-sm text-gray-400 mt-2">This interactive report was generated based on the study "The Feasibility of AI-Integrated Honeypots."</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mlModelsCtx = document.getElementById('mlModelsChart').getContext('2d');
+            new Chart(mlModelsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Random Forest', 'Support Vector Machine (SVM)', 'Decision Tree', 'XGBoost'],
+                    datasets: [{
+                        label: 'Classification Accuracy',
+                        data: [99.20, 98.5, 97.8, 98.9],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(153, 102, 255, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                             ticks: {
+                                callback: function(value) {
+                                    return value + "%"
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' Accuracy: ' + context.raw.toFixed(2) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const caseStudies = [
+                {
+                    name: "DECEIVE",
+                    type: "Open-Source",
+                    ai_app: "LLM-based Environment Generation & Analysis",
+                    differentiator: "Prompt-driven deployment; automated session summarization.",
+                    audience: "Researchers, SOC Analysts, Security Engineers"
+                },
+                {
+                    name: "SYNAPSE",
+                    type: "Open-Source",
+                    ai_app: "LLM-based Emulation & ML-based Analysis",
+                    differentiator: "Automated MITRE ATT&CK mapping; AI vs. AI testing.",
+                    audience: "Researchers, Threat Intelligence Teams"
+                },
+                {
+                    name: "LLM Honeypot",
+                    type: "Open-Source",
+                    ai_app: "ML-based Analysis (Temporal & Prompt Injection)",
+                    differentiator: "Specifically designed to detect and analyze autonomous AI hacking agents.",
+                    audience: "AI Security Researchers"
+                },
+                {
+                    name: "Zscaler Deception",
+                    type: "Commercial",
+                    ai_app: "GenAI Decoy Deployment",
+                    differentiator: "Protects an organization's own AI infrastructure from attack.",
+                    audience: "Enterprise Security Teams (Zero Trust focus)"
+                },
+                {
+                    name: "NeroSwarm",
+                    type: "Commercial",
+                    ai_app: "AI-based OS & Service Emulation",
+                    differentiator: "CVE-based templates; deep SIEM/SOAR integration for automated response.",
+                    audience: "Enterprise SOCs"
+                },
+                {
+                    name: "Treacle i-Mirage",
+                    type: "Commercial",
+                    ai_app: "RL-based Autonomous Adaptation",
+                    differentiator: "Continuously learns from threats to automatically adjust and evolve decoys.",
+                    audience: "Enterprise Security Teams (Proactive Defense focus)"
+                }
+            ];
+
+            const grid = document.getElementById('caseStudiesGrid');
+            caseStudies.forEach(study => {
+                const cardContainer = document.createElement('div');
+                cardContainer.innerHTML = `
+                    <div class="case-study-card card p-6 text-left cursor-pointer border-2 border-transparent">
+                        <div class="flex justify-between items-start">
+                            <h4 class="text-xl font-bold">${study.name}</h4>
+                            <span class="text-sm font-medium rounded-full px-3 py-1 ${study.type === 'Open-Source' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}">${study.type}</span>
+                        </div>
+                        <p class="text-gray-500 mt-2 text-sm">Target Audience: ${study.audience}</p>
+                        <div class="case-study-details mt-4 text-sm">
+                            <p class="font-semibold text-gray-700">Primary AI Application:</p>
+                            <p class="text-gray-600 mb-2">${study.ai_app}</p>
+                            <p class="font-semibold text-gray-700">Key Differentiator:</p>
+                            <p class="text-gray-600">${study.differentiator}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(cardContainer);
+
+                const card = cardContainer.querySelector('.case-study-card');
+                const details = card.querySelector('.case-study-details');
+
+                card.addEventListener('click', () => {
+                    const isActive = card.classList.contains('active');
+                    document.querySelectorAll('.case-study-card').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.case-study-details').forEach(d => d.style.maxHeight = '0px');
+
+                    if (!isActive) {
+                        card.classList.add('active');
+                        details.style.maxHeight = details.scrollHeight + 'px';
+                    }
+                });
+            });
+
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 60) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
